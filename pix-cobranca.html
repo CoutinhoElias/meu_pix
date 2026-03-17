@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pix — Jair Silva Dias</title>
+  <title>Pagamento via Pix</title>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,13 +22,11 @@
 
     body {
       font-family: 'Sora', sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg); color: var(--text);
       min-height: 100dvh;
       display: flex; align-items: center; justify-content: center;
       padding: 24px; position: relative; overflow-x: hidden;
     }
-
     body::before {
       content: ''; position: fixed; inset: 0;
       background:
@@ -51,7 +49,6 @@
       box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 80px rgba(0,201,107,0.04);
       animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) both;
     }
-
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(20px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -131,14 +128,14 @@
 <div class="card">
 
   <div class="tag">Pagamento via Pix</div>
-  <div class="title">Jair Silva Dias</div>
-  <div class="subtitle" id="subtitulo">Carregando...</div>
+  <div class="title" id="exibe-titulo">Carregando...</div>
+  <div class="subtitle" id="subtitulo">Aguarde...</div>
 
   <div class="recebedor">
-    <div class="avatar">JD</div>
+    <div class="avatar" id="exibe-avatar">?</div>
     <div>
-      <div class="rec-name">Jair Silva Dias</div>
-      <div class="rec-key">CPF · 711.806.723-72</div>
+      <div class="rec-name" id="exibe-nome"></div>
+      <div class="rec-key"  id="exibe-chave"></div>
     </div>
   </div>
 
@@ -168,21 +165,13 @@
   <div class="erro-wrap" id="conteudo-erro">
     <div class="erro-icon">⚠️</div>
     <div class="erro-title">Link incompleto</div>
-    <div class="erro-msg">Esta página precisa receber os dados via URL.<br>Exemplo de uso correto:</div>
+    <div class="erro-msg">Parâmetros obrigatórios ausentes.<br>Exemplo de URL correta:</div>
     <div class="erro-url" id="exemplo-url"></div>
   </div>
 
 </div>
 
 <script>
-  // ── Configuração do recebedor ─────────────────────────────────────────────
-  // Edite apenas este bloco para mudar os dados do recebedor
-  const CONFIG = {
-    chave:  '71180672372',   // Chave Pix (CPF sem formatação)
-    nome:   'Jair Silva Dias', // Máx 25 caracteres
-    cidade: 'Fortaleza',       // Máx 15 caracteres
-  };
-
   // ── Gerador de payload Pix (spec EMV / Banco Central) ────────────────────
   function crc16(str) {
     let crc = 0xFFFF;
@@ -225,28 +214,54 @@
   // ── Inicialização ─────────────────────────────────────────────────────────
   function init() {
     const params = new URLSearchParams(window.location.search);
-    const valor  = params.get('valor');   // Obrigatório  ex: 150.00
-    const desc   = params.get('desc') || ''; // Opcional   ex: OS1234
+
+    // Parâmetros obrigatórios
+    const chave  = params.get('chave');   // ex: 71180672372
+    const nome   = params.get('nome');    // ex: Jair Silva Dias
+    const valor  = params.get('valor');   // ex: 150.00
+
+    // Parâmetros opcionais
+    const desc   = params.get('desc')   || '';           // ex: OS1234
+    const cidade = params.get('cidade') || 'Brasil';     // ex: Fortaleza
 
     const urlBase = window.location.origin + window.location.pathname;
 
     // Validação
-    if (!valor || isNaN(parseFloat(valor)) || parseFloat(valor) <= 0) {
-      document.getElementById('subtitulo').textContent = 'Link inválido ou incompleto';
+    const invalido = !chave || !nome || !valor
+                     || isNaN(parseFloat(valor))
+                     || parseFloat(valor) <= 0;
+
+    if (invalido) {
+      document.getElementById('exibe-titulo').textContent = 'Link inválido';
+      document.getElementById('subtitulo').textContent    = 'Parâmetros ausentes ou incorretos';
+      document.getElementById('exibe-nome').textContent   = '—';
+      document.getElementById('exibe-chave').textContent  = '—';
       document.getElementById('conteudo-erro').style.display = 'block';
-      document.getElementById('exemplo-url').textContent =
-        `${urlBase}?valor=150.00&desc=OS1234`;
+      document.getElementById('exemplo-url').textContent  =
+        `${urlBase}?chave=71180672372&nome=Jair Silva Dias&valor=150.00&desc=OS1234&cidade=Fortaleza`;
       return;
     }
 
-    // Exibe dados
-    document.getElementById('subtitulo').textContent = 'Copie o código abaixo e pague';
-    document.getElementById('exibe-valor').textContent =
-      parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    document.getElementById('exibe-desc').textContent = desc ? `Ref: ${desc}` : '';
+    // Iniciais para o avatar
+    const iniciais = nome.trim().split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(p => p[0].toUpperCase())
+      .join('');
 
-    const payload = gerarPixPayload(CONFIG.chave, CONFIG.nome, CONFIG.cidade, valor, desc);
-    document.getElementById('payload-text').textContent = payload;
+    // Preenche UI
+    document.getElementById('exibe-titulo').textContent  = nome;
+    document.getElementById('subtitulo').textContent     = 'Copie o código abaixo e pague';
+    document.getElementById('exibe-avatar').textContent  = iniciais;
+    document.getElementById('exibe-nome').textContent    = nome;
+    document.getElementById('exibe-chave').textContent   = chave;
+    document.getElementById('exibe-valor').textContent   =
+      parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('exibe-desc').textContent    = desc ? `Ref: ${desc}` : '';
+
+    // Gera e exibe payload
+    const payload = gerarPixPayload(chave, nome, cidade, valor, desc);
+    document.getElementById('payload-text').textContent  = payload;
     document.getElementById('conteudo-ok').style.display = 'block';
   }
 
