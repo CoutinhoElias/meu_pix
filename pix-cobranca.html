@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pix — Jair Silva Dias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #00c96b;
+      --green-glow: rgba(0,201,107,0.22);
+      --bg: #0a0f0d;
+      --surface: #111a15;
+      --surface2: #0e1612;
+      --border: rgba(0,201,107,0.15);
+      --text: #e8f5ee;
+      --muted: #6b8f79;
+      --danger: #ff5f5f;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; position: relative; overflow-x: hidden;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 85%, rgba(0,201,107,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 85% 15%, rgba(0,201,107,0.05) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: ''; position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(0,201,107,0.10) 1px, transparent 1px);
+      background-size: 32px 32px; pointer-events: none; z-index: 0;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .card {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 36px 32px 32px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 80px rgba(0,201,107,0.04);
+      animation: fadeUp 0.55s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--green);
+      background: rgba(0,201,107,0.08); border: 1px solid rgba(0,201,107,0.2);
+      border-radius: 100px; padding: 4px 12px; margin-bottom: 10px;
+    }
+    .title    { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+    .recebedor {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(0,201,107,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 24px;
+    }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #00c96b, #009e52);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: #03200d; flex-shrink: 0;
+    }
+    .rec-name { font-size: 14px; font-weight: 600; }
+    .rec-key  { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+    .valor-destaque {
+      text-align: center; background: rgba(0,201,107,0.05);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 16px; margin-bottom: 24px;
+    }
+    .valor-label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .valor-valor { font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 700; color: var(--green); }
+    .valor-desc  { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+    .payload-box {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+      word-break: break-all; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: rgba(0,201,107,0.7); line-height: 1.7;
+      max-height: 90px; overflow-y: auto;
+    }
+
+    .btn-copiar {
+      width: 100%; padding: 16px; background: var(--green); color: #03200d;
+      font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700;
+      border: none; border-radius: 14px; cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(0,201,107,0.28);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-copiar:hover  { background: #00e077; box-shadow: 0 6px 32px rgba(0,201,107,0.4); }
+    .btn-copiar:active { transform: scale(0.97); }
+    .btn-copiar.copiado { background: #00e077; }
+
+    .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+
+    .erro-wrap { display: none; text-align: center; padding: 8px 0; }
+    .erro-icon  { font-size: 40px; margin-bottom: 12px; }
+    .erro-title { font-size: 16px; font-weight: 700; color: var(--danger); margin-bottom: 6px; }
+    .erro-msg   { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .erro-url   {
+      margin-top: 16px; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: rgba(0,201,107,0.7); text-align: left; line-height: 1.8;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="tag">Pagamento via Pix</div>
+  <div class="title">Jair Silva Dias</div>
+  <div class="subtitle" id="subtitulo">Carregando...</div>
+
+  <div class="recebedor">
+    <div class="avatar">JD</div>
+    <div>
+      <div class="rec-name">Jair Silva Dias</div>
+      <div class="rec-key">CPF · 711.806.723-72</div>
+    </div>
+  </div>
+
+  <!-- Estado OK -->
+  <div id="conteudo-ok" style="display:none">
+    <div class="valor-destaque">
+      <div class="valor-label">Valor a pagar</div>
+      <div class="valor-valor" id="exibe-valor"></div>
+      <div class="valor-desc"  id="exibe-desc"></div>
+    </div>
+
+    <div class="section-label">Código Pix Copia e Cola</div>
+    <div class="payload-box" id="payload-text"></div>
+
+    <button class="btn-copiar" id="btn-copiar" onclick="copiarPayload()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <span id="copiar-text">Copiar código e pagar</span>
+    </button>
+
+    <div class="hint">Abra seu app do banco → Pix → Copia e Cola<br>e cole o código acima.</div>
+  </div>
+
+  <!-- Estado erro -->
+  <div class="erro-wrap" id="conteudo-erro">
+    <div class="erro-icon">⚠️</div>
+    <div class="erro-title">Link incompleto</div>
+    <div class="erro-msg">Esta página precisa receber os dados via URL.<br>Exemplo de uso correto:</div>
+    <div class="erro-url" id="exemplo-url"></div>
+  </div>
+
+</div>
+
+<script>
+  // ── Configuração do recebedor ─────────────────────────────────────────────
+  // Edite apenas este bloco para mudar os dados do recebedor
+  const CONFIG = {
+    chave:  '71180672372',   // Chave Pix (CPF sem formatação)
+    nome:   'Jair Silva Dias', // Máx 25 caracteres
+    cidade: 'Fortaleza',       // Máx 15 caracteres
+  };
+
+  // ── Gerador de payload Pix (spec EMV / Banco Central) ────────────────────
+  function crc16(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1;
+      }
+    }
+    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function emv(id, value) {
+    return `${id}${value.length.toString().padStart(2, '0')}${value}`;
+  }
+
+  function gerarPixPayload(chave, nome, cidade, valor, descricao) {
+    const gui    = emv('00', 'BR.GOV.BCB.PIX');
+    const keyTag = emv('01', chave);
+    const desc   = descricao ? emv('02', descricao.substring(0, 25)) : '';
+    const mai    = emv('26', gui + keyTag + desc);
+    const adf    = emv('62', emv('05', '***'));
+
+    const payload =
+      emv('00', '01') +
+      emv('01', '12') +
+      mai +
+      emv('52', '0000') +
+      emv('53', '986') +
+      emv('54', parseFloat(valor).toFixed(2)) +
+      emv('58', 'BR') +
+      emv('59', nome.substring(0, 25)) +
+      emv('60', cidade.substring(0, 15)) +
+      adf +
+      '6304';
+
+    return payload + crc16(payload);
+  }
+
+  // ── Inicialização ─────────────────────────────────────────────────────────
+  function init() {
+    const params = new URLSearchParams(window.location.search);
+    const valor  = params.get('valor');   // Obrigatório  ex: 150.00
+    const desc   = params.get('desc') || ''; // Opcional   ex: OS1234
+
+    const urlBase = window.location.origin + window.location.pathname;
+
+    // Validação
+    if (!valor || isNaN(parseFloat(valor)) || parseFloat(valor) <= 0) {
+      document.getElementById('subtitulo').textContent = 'Link inválido ou incompleto';
+      document.getElementById('conteudo-erro').style.display = 'block';
+      document.getElementById('exemplo-url').textContent =
+        `${urlBase}?valor=150.00&desc=OS1234`;
+      return;
+    }
+
+    // Exibe dados
+    document.getElementById('subtitulo').textContent = 'Copie o código abaixo e pague';
+    document.getElementById('exibe-valor').textContent =
+      parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('exibe-desc').textContent = desc ? `Ref: ${desc}` : '';
+
+    const payload = gerarPixPayload(CONFIG.chave, CONFIG.nome, CONFIG.cidade, valor, desc);
+    document.getElementById('payload-text').textContent = payload;
+    document.getElementById('conteudo-ok').style.display = 'block';
+  }
+
+  // ── Copiar ────────────────────────────────────────────────────────────────
+  function copiarPayload() {
+    const payload = document.getElementById('payload-text').textContent;
+    const btn     = document.getElementById('btn-copiar');
+
+    navigator.clipboard.writeText(payload).catch(() => {
+      const el = document.createElement('textarea');
+      el.value = payload; el.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(el); el.select();
+      document.execCommand('copy'); document.body.removeChild(el);
+    });
+
+    btn.classList.add('copiado');
+    document.getElementById('copiar-text').textContent = 'Copiado! Abra seu banco e cole ✓';
+    setTimeout(() => {
+      btn.classList.remove('copiado');
+      document.getElementById('copiar-text').textContent = 'Copiar código e pagar';
+    }, 3000);
+  }
+
+  init();
+</script>
+</body>
+</html>
